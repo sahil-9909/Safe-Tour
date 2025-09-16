@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SafeTour Pro — Winner Prototype</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+body{font-family:'Inter',sans-serif;background:linear-gradient(180deg,#eef6ff,#f7fbff);color:#10243b;overflow-x:hidden;}
+/* Sidebar */
+.sidebar{position:fixed;top:0;left:0;width:220px;height:100vh;background:linear-gradient(180deg,#0b63d6,#2a7ee6);padding-top:40px;display:flex;flex-direction:column;gap:16px;box-shadow:2px 0 12px rgba(0,0,0,0.1);}
+.sidebar a{color:white;text-decoration:none;font-weight:600;padding:12px 20px;border-radius:8px;transition:0.2s;}
+.sidebar a.active, .sidebar a:hover{background:rgba(255,255,255,0.2);}
+.main{margin-left:240px;padding:24px;}
+.card{background:rgba(255,255,255,0.72);backdrop-filter:blur(10px);border-radius:12px;padding:16px;box-shadow:0 8px 30px rgba(11,99,214,0.08);border:1px solid rgba(11,99,214,0.06);margin-bottom:18px;}
+.avatar{width:84px;height:84px;border-radius:14px;background:linear-gradient(135deg,#ffd6cc,#ffeeda);display:flex;align-items:center;justify-content:center;font-weight:800;color:#7a2c1b;font-size:24px;}
+.id-badge{background:white;padding:6px 10px;border-radius:8px;display:inline-flex;gap:6px;align-items:center;box-shadow:0 6px 20px rgba(11,99,214,0.04);}
+.pill{background:#f2f8ff;padding:6px 8px;border-radius:999px;color:#0b63d6;font-weight:700;font-size:12px;}
+.btn{background:#0b63d6;color:#fff;border:none;padding:10px 14px;border-radius:8px;cursor:pointer;font-weight:700;transition:0.2s;}
+.btn.ghost{background:transparent;color:#0b63d6;border:1px solid rgba(11,99,214,0.12);}
+.btn.red{background:#c62828;}
+.control-row{display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap;}
+.map{height:360px;border-radius:12px; background: linear-gradient(180deg,#e6f3ff, #dceeff); border:1px solid #cfe3ff; position:relative; overflow:hidden; display:flex;align-items:center;justify-content:center;}
+.map svg{width:98%; height:100%;}
+.marker{position:absolute;padding:8px 10px;border-radius:10px;color:white;font-weight:700;transform:translate(-50%,-50%);display:flex;gap:8px;align-items:center;cursor:pointer;transition:transform 0.2s;}
+.marker:hover{transform:translate(-50%,-50%) scale(1.1);}
+.pulse{width:14px;height:14px;border-radius:50%;animation:pulse 1.5s infinite;}
+.marker.safe .pulse{background:#2e7d32;box-shadow:0 0 0 rgba(46,125,50,0.6);}
+.marker.danger .pulse{background:#c62828;box-shadow:0 0 0 rgba(198,40,40,0.6);}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(198,40,40,0.6);}70%{box-shadow:0 0 0 18px rgba(198,40,40,0);}100%{box-shadow:0 0 0 0 rgba(198,40,40,0);}}
+.label{background:rgba(0,0,0,0.65);padding:4px 8px;border-radius:6px;font-size:12px;}
+.marker.safe .label{background:rgba(46,125,50,0.92);}
+.marker.danger .label{background:rgba(198,40,40,0.95);}
+.modal-backdrop{position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(9,18,36,0.45);display:flex;align-items:center;justify-content:center;z-index:60;}
+.modal{background:white;padding:18px;border-radius:12px;min-width:320px;max-width:720px;box-shadow:0 30px 60px rgba(2,18,44,0.2);}
+.qrbox{display:grid;place-items:center;padding:18px;border-radius:12px;background:linear-gradient(180deg,#fff 0,#f6fbff 100%);border:1px dashed #e6f3ff;}
+@media (max-width:1024px){.sidebar{position:relative;width:100%;height:auto;flex-direction:row;overflow-x:auto;}.main{margin-left:0;}}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <a class="active" onclick="show('tourist')">Tourist</a>
+  <a onclick="show('authority')">Authority</a>
+  <a onclick="show('agency')">Agency</a>
+</div>
+
+<div class="main">
+  <!-- TOURIST -->
+  <section id="tourist">
+    <div class="card flex gap-6 items-center">
+      <div class="avatar">AS</div>
+      <div class="flex-1">
+        <h2 class="text-xl font-bold">Anita Sharma <small class="font-semibold text-gray-600">• T001</small></h2>
+        <div class="flex gap-2 mt-2">
+          <div class="id-badge">Digital ID QR: T001-AB12</div>
+          <div class="pill">Insurance Active</div>
+        </div>
+        <div class="control-row mt-4">
+          <button class="btn" onclick="openQR()">Digital ID</button>
+          <button class="btn ghost" onclick="toggle('profile')">Profile</button>
+          <button class="btn red" onclick="confirmSOS()">SOS</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mt-6 map" id="mapTourist">
+      <svg viewBox="0 0 100 60" preserveAspectRatio="none">
+        <path d="M0 50 C20 20, 40 30, 60 10 C80 38, 100 20, 100 40 L100 60 L0 60 Z" fill="#eaf6ff"></path>
+      </svg>
+      <div class="marker safe" style="left:40%;top:48%"><div class="pulse"></div><div class="label">Anita</div></div>
+      <div class="marker danger" style="left:48%;top:62%"><div class="pulse"></div><div class="label">Maya</div></div>
+    </div>
+
+    <div class="card mt-4">
+      <strong>Recent Alerts</strong>
+      <ul class="mt-2">
+        <li class="flex justify-between p-2 border-b border-gray-200"><div>Maya Singh — SOS</div><div class="text-red-700 font-bold">Emergency</div></li>
+        <li class="flex justify-between p-2 border-b border-gray-200"><div>Rahul Verma — Safe Zone</div><div class="text-green-700 font-bold">Safe</div></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- AUTHORITY -->
+  <section id="authority" class="hidden">
+    <div class="card">
+      <h2 class="text-xl font-bold">Authority Dashboard</h2>
+      <p class="text-sm text-gray-600">Real-time alerts & verification</p>
+    </div>
+    <div class="card mt-4">
+      <h3 class="font-semibold">Incident Queue</h3>
+      <table class="w-full border-collapse mt-2">
+        <thead><tr><th class="text-left p-2">Name</th><th class="p-2">Coords</th><th class="p-2">Time</th><th class="p-2">Status</th><th class="p-2">Action</th></tr></thead>
+        <tbody id="incidentTable">
+          <tr><td class="p-2">Maya Singh</td><td class="p-2">28.6050,77.2150</td><td class="p-2">02:15 PM</td><td class="p-2 text-red-700 font-bold">Emergency</td><td class="p-2"><button class="btn" onclick="resolveIncident(this)">Acknowledge</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- AGENCY -->
+  <section id="agency" class="hidden">
+    <div class="card">
+      <h2 class="text-xl font-bold">Travel Agency Portal — Himalayan Explorers</h2>
+      <p class="text-sm text-gray-600">Group monitoring & quick actions</p>
+    </div>
+  </section>
+</div>
+
+<!-- Modal Root -->
+<div id="modalRoot" style="display:none"></div>
+
+<script>
+// SPA navigation
+function show(which){
+  document.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
+  document.getElementById(which).classList.remove('hidden');
+  document.querySelectorAll('.sidebar a').forEach(a=>a.classList.remove('active'));
+  document.querySelectorAll('.sidebar a').forEach(a=>{if(a.textContent.toLowerCase().includes(which)) a.classList.add('active');});
+}
+
+// QR Modal
+function openQR(){
+  showModal(`<div class="text-center"><h3 class="text-lg font-bold">Digital ID • Anita Sharma</h3>
+    <div class="qrbox mt-4"><svg width="160" height="160" viewBox="0 0 100 100"><rect width="100" height="100" fill="#fff"/><text x="50" y="55" font-size="8" text-anchor="middle" fill="#213b57">QR MOCK</text></svg></div>
+    <div class="mt-4"><button class="btn" onclick="closeModal()">Close</button></div></div>`);
+}
+
+// Modal Utilities
+function showModal(html){
+  const root = document.getElementById('modalRoot');
+  root.style.display='block'; root.innerHTML=`<div class="modal-backdrop" onclick="closeModal()"><div class="modal" onclick="event.stopPropagation()">${html}</div></div>`;
+}
+function closeModal(){ document.getElementById('modalRoot').style.display='none'; document.getElementById('modalRoot').innerHTML=''; }
+
+// SOS Flow
+function confirmSOS(){
+  showModal(`<div class="text-center"><h3 class="text-red-700 font-bold">Confirm Emergency?</h3>
+    <p class="text-sm text-gray-600 mt-2">Press SEND to notify Authorities & Agency (Demo)</p>
+    <div class="flex gap-4 justify-center mt-4"><button class="btn red" onclick="sendSOSConfirmed()">SEND</button><button class="btn ghost" onclick="closeModal()">Cancel</button></div></div>`);
+}
+function sendSOSConfirmed(){
+  closeModal();
+  const tbody=document.getElementById('incidentTable');
+  const tr=document.createElement('tr');
+  tr.innerHTML=`<td class="p-2">Anita Sharma</td><td class="p-2">28.6139,77.2090</td><td class="p-2">Now</td><td class="p-2 text-red-700 font-bold">Emergency</td><td class="p-2"><button class="btn" onclick="resolveIncident(this)">Acknowledge</button></td>`;
+  tbody.prepend(tr);
+  show('authority');
+}
+function resolveIncident(btn){
+  const row=btn.closest('tr');
+  row.querySelector('td:nth-child(4)').textContent='Acknowledged';
+  row.querySelector('td:nth-child(4)').className='p-2 text-green-700 font-bold';
+  btn.textContent='Resolved'; btn.classList.add('ghost');
+}
+function toggle(which){ alert('Toggled ' + which); }
+
+// Live Marker Animation
+const markers = [
+  {el: document.querySelector('.marker.safe'), x:40, y:48},
+  {el: document.querySelector('.marker.danger'), x:48, y:62}
+];
+function randomOffset(){ return (Math.random()-0.5)*0.3; }
+function animateMarkers(){
+  markers.forEach(m=>{
+    m.x+=randomOffset(); m.y+=randomOffset();
+    if(m.x<0)m.x=0;if(m.x>100)m.x=100;
+    if(m.y<0)m.y=0;if(m.y>100)m.y=100;
+    m.el.style.left=m.x+'%'; m.el.style.top=m.y+'%';
+  });
+  requestAnimationFrame(animateMarkers);
+}
+animateMarkers();
+
+show('tourist');
+</script>
+</body>
+</html>
